@@ -42,6 +42,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers.add_parser("streak", help="查看连续打卡天数")
 
+    subparsers.add_parser("today", help="查看今天的学习情况")
+
     export_parser = subparsers.add_parser("export", help="导出为 CSV")
     export_parser.add_argument("path", help="CSV 输出路径")
 
@@ -220,11 +222,33 @@ def cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_today(args: argparse.Namespace) -> int:
+    try:
+        records = load_records(args.data)
+    except StorageError as exc:
+        return _fail(str(exc))
+
+    day_key = date.today().strftime("%Y-%m-%d")
+    today_records = [item for item in records if item.get("date") == day_key]
+
+    if not today_records:
+        streak = stats.current_streak(records)
+        print(f"今天还没有记录，当前连续 {streak} 天，别断了。")
+        return 0
+
+    total = stats.total_minutes(today_records)
+    print(f"今天已学习 {stats.format_minutes(total)}，共 {len(today_records)} 条记录")
+    for subject, minutes in stats.subject_totals(today_records).items():
+        print("  " + pad(subject, 10) + stats.format_minutes(minutes))
+    return 0
+
+
 HANDLERS = {
     "log": cmd_log,
     "list": cmd_list,
     "stats": cmd_stats,
     "streak": cmd_streak,
+    "today": cmd_today,
     "export": cmd_export,
 }
 
