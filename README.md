@@ -63,6 +63,12 @@ python -m study_tracker stats --days 7
 python -m study_tracker streak
 ```
 
+查看今天学了什么（按科目拆分）：
+
+```bash
+python -m study_tracker today
+```
+
 导出 CSV：
 
 ```bash

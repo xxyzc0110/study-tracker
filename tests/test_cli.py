@@ -6,6 +6,7 @@ import csv
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from datetime import date
 from io import StringIO
 from pathlib import Path
 
@@ -45,6 +46,20 @@ class CliTests(unittest.TestCase):
         code, out, _ = self.run_cli("stats")
         self.assertEqual(code, 0)
         self.assertIn("还没有任何记录", out)
+
+    def test_today_without_records(self) -> None:
+        code, out, _ = self.run_cli("today")
+        self.assertEqual(code, 0)
+        self.assertIn("今天还没有记录", out)
+
+    def test_today_after_logging(self) -> None:
+        today_key = date.today().strftime("%Y-%m-%d")
+        self.run_cli("log", "30", "-s", "408", "-d", today_key)
+
+        code, out, _ = self.run_cli("today")
+        self.assertEqual(code, 0)
+        self.assertIn("30分钟", out)
+        self.assertIn("408", out)
 
     def test_export_csv(self) -> None:
         self.run_cli("log", "60", "-s", "数学")
